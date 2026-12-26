@@ -27,8 +27,14 @@ jobs:
           $password = $env:VNC_PASSWORD
           $present = -not [string]::IsNullOrEmpty($password)
           $length = if ($null -eq $password) { 0 } else { $password.Length }
-          $validFormat = $present -and $length -eq 8 -and $password -cmatch '^[A-Za-z0-9]{8}
-
+          $validChars = $present -and $password -cmatch '^[A-Za-z0-9]+$'
+          $validFormat = $validChars -and $length -eq 8
+          Write-Host "VNC_PASSWORD present: $present"
+          Write-Host "VNC_PASSWORD length: $length"
+          Write-Host "VNC_PASSWORD contains only English letters/digits: $validChars"
+          if (-not $validFormat) {
+            throw "VNC_PASSWORD must contain exactly 8 English letters or digits, with no spaces or symbols."
+          }
       - name: Install VNC server, WebSocket bridge and tunnel
         shell: pwsh
         env:
