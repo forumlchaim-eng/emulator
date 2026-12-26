@@ -78,11 +78,8 @@ jobs:
           "Open the Emulator Cloud website, paste this URL, and enter the repository VNC_PASSWORD secret." | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "The VNC password is not printed in logs or summaries." | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "CLOUDFLARED_PID=$($tunnel.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Keep desktop alive for selected duration
-        shell: pwsh
-        run: |
           $minutes = [int]"${{ inputs.duration }}"
+          Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
           Start-Sleep -Seconds ($minutes * 60)
 
