@@ -1,0 +1,60 @@
+name: Android Emulator Session
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Session duration"
+        required: true
+        type: choice
+        options:
+          - "15"
+          - "30"
+          - "60"
+        default: "15"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android emulator on Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Start Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            echo "Android emulator is ready."
+            adb devices
+            adb shell getprop ro.build.version.release
+            echo "Keeping the runner active for the requested session duration."
+            sleep $(( ${{ inputs.duration }} * 60 ))
+
+      - name: Capture emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p emulator-diagnostics
+          adb devices -l > emulator-diagnostics/adb-devices.txt 2>&1 || true
+          echo "Workflow completed at $(date -u)" > emulator-diagnostics/session.txt
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-diagnostics
+          path: emulator-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 3
