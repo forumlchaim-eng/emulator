@@ -1,0 +1,54 @@
+name: Windows Runner Session
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Session duration"
+        required: true
+        type: choice
+        options:
+          - "15"
+          - "30"
+          - "60"
+        default: "15"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Temporary Windows machine
+    runs-on: windows-latest
+    timeout-minutes: 65
+    steps:
+      - name: Show Windows environment
+        shell: pwsh
+        run: |
+          Write-Host "Windows runner is ready."
+          Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsArchitecture
+          Get-Date -Format o
+
+      - name: Keep runner active for selected duration
+        shell: pwsh
+        run: |
+          $durationMinutes = [int]"${{ inputs.duration }}"
+          Write-Host "Keeping this temporary runner active for $durationMinutes minutes."
+          Start-Sleep -Seconds ($durationMinutes * 60)
+
+      - name: Save session diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path diagnostics | Out-Null
+          Get-ComputerInfo | Out-File diagnostics/windows-info.txt
+          Get-Date -Format o | Out-File diagnostics/session-time.txt
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-runner-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+          retention-days: 3
