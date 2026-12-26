@@ -57,9 +57,9 @@
         rfb.scaleViewport = true;
         rfb.resizeSession = true;
         rfb.addEventListener('connect', () => status.textContent = 'מחובר — אפשר לשלוט במסך');
-        rfb.addEventListener('disconnect', e => status.textContent = e.detail.clean ? 'נותק' : 'החיבור נכשל או הסתיים');
-        rfb.addEventListener('credentialsrequired', () => status.textContent = 'נדרשת סיסמת VNC');
-        rfb.addEventListener('securityfailure', () => status.textContent = 'ההתחברות נדחתה — בדקו את הסיסמה');
+        rfb.addEventListener('disconnect', e => { const d = e.detail || {}; status.textContent = d.clean ? 'נותק בצורה תקינה' : 'החיבור נותק: ' + JSON.stringify(d); console.error('noVNC disconnect', d); });
+        rfb.addEventListener('credentialsrequired', e => { status.textContent = 'נדרשת סיסמת VNC'; console.error('noVNC credentialsrequired', e.detail); });
+        rfb.addEventListener('securityfailure', e => { status.textContent = 'כשל אבטחה ב־VNC: ' + JSON.stringify(e.detail || {}); console.error('noVNC securityfailure', e.detail); });
       } catch (e) { status.textContent = e.message || 'לא ניתן להתחבר'; }
     });
     document.getElementById('disconnect').addEventListener('click', () => {
