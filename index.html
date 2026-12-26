@@ -8,24 +8,65 @@
     :root{color-scheme:dark;--bg:#090e1d;--panel:#111a2e;--line:#253451;--muted:#9aabc7;--text:#f4f7ff;--blue:#70a5ff;--cyan:#63e0d0}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18345d 0,transparent 42%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
     .wrap{width:min(1080px,92%);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid #ffffff14}.brand{font-weight:800;letter-spacing:.3px;font-size:19px}.brand span{color:var(--cyan)}a{color:inherit}.github{color:var(--muted);text-decoration:none;font-size:14px}
-    header{padding:68px 0 42px;text-align:center} .eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:1.4px}h1{font-size:clamp(36px,6vw,62px);margin:14px 0;line-height:1.08}header p{max-width:650px;margin:0 auto;color:var(--muted);font-size:18px;line-height:1.8}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:18px 0 28px}.card{background:linear-gradient(145deg,#15213a,#10182a);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 18px 50px #0003}.icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:#ffffff10;font-size:27px}.card h2{margin:20px 0 8px;font-size:24px}.card p{color:var(--muted);line-height:1.7;min-height:54px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}.tag{border:1px solid #334563;border-radius:99px;padding:6px 10px;color:#c2d1eb;font-size:12px}.launch{display:block;text-align:center;text-decoration:none;padding:13px 18px;border-radius:12px;background:linear-gradient(90deg,#477ff0,#5d9bff);font-weight:750;color:white}.launch:hover{filter:brightness(1.12)}.windows .launch{background:linear-gradient(90deg,#087eae,#16a6c9)}
-    .notice{border:1px solid #66552c;background:#2b2415;border-radius:14px;padding:17px 20px;color:#e8d6a8;line-height:1.7;font-size:14px}.notice strong{color:#ffe4a1}.steps{margin:38px 0 54px}.steps h2{font-size:22px}.stepgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border:1px solid var(--line);border-radius:14px;padding:17px;color:var(--muted);line-height:1.6}.num{color:var(--cyan);font-weight:800;font-size:13px}footer{border-top:1px solid #ffffff14;padding:22px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-    @media(max-width:700px){.grid,.stepgrid{grid-template-columns:1fr}header{padding:48px 0 28px}.card p{min-height:0}.top{padding:18px 0}}
+    header{padding:58px 0 34px;text-align:center}.eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:1.4px}h1{font-size:clamp(36px,6vw,62px);margin:14px 0;line-height:1.08}header p{max-width:650px;margin:0 auto;color:var(--muted);font-size:18px;line-height:1.8}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:18px 0 28px}.card,.panel{background:linear-gradient(145deg,#15213a,#10182a);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 18px 50px #0003}.icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:#ffffff10;font-size:27px}.card h2{margin:20px 0 8px;font-size:24px}.card p{color:var(--muted);line-height:1.7;min-height:54px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}.tag{border:1px solid #334563;border-radius:99px;padding:6px 10px;color:#c2d1eb;font-size:12px}.launch,button{display:inline-block;text-align:center;text-decoration:none;padding:12px 18px;border:0;border-radius:12px;background:linear-gradient(90deg,#477ff0,#5d9bff);font-weight:750;color:white;cursor:pointer;font-size:14px}.windows .launch{background:linear-gradient(90deg,#087eae,#16a6c9)}
+    .notice{border:1px solid #66552c;background:#2b2415;border-radius:14px;padding:17px 20px;color:#e8d6a8;line-height:1.7;font-size:14px}.notice strong{color:#ffe4a1}.panel{margin:28px 0}.panel h2{margin-top:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields label{display:block;color:var(--muted);font-size:13px}.fields input{display:block;width:100%;margin-top:7px;background:#080f1d;border:1px solid #334563;border-radius:10px;padding:12px;color:white;font:inherit;direction:ltr}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.status{color:var(--muted);font-size:13px}.screen{margin-top:18px;background:#050912;border:1px solid #334563;border-radius:12px;min-height:360px;overflow:hidden;display:none}.screen.active{display:block}.screen #desktop{width:100%;height:min(70vh,680px)}.screen canvas{max-width:100%}.steps{margin:38px 0 54px}.steps h2{font-size:22px}.stepgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border:1px solid var(--line);border-radius:14px;padding:17px;color:var(--muted);line-height:1.6}.num{color:var(--cyan);font-weight:800;font-size:13px}footer{border-top:1px solid #ffffff14;padding:22px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    @media(max-width:700px){.grid,.stepgrid,.fields{grid-template-columns:1fr}header{padding:42px 0 25px}.card p{min-height:0}.top{padding:18px 0}.panel{padding:18px}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <nav class="top"><div class="brand">EMULATOR <span>CLOUD</span></div><a class="github" href="https://github.com/forumlchaim-eng/emulator" target="_blank" rel="noreferrer">קוד המקור ב-GitHub ↗</a></nav>
-    <header><div class="eyebrow">CLOUD COMPUTE · ON DEMAND</div><h1>סביבת העבודה שלך,<br>בענן.</h1><p>הפעלת סביבות Android ו-Windows לפי דרישה, באמצעות GitHub Actions. בוחרים סביבה ומשך הרצה ומתחילים.</p></header>
+    <header><div class="eyebrow">CLOUD COMPUTE · ON DEMAND</div><h1>סביבת העבודה שלך,<br>בענן.</h1><p>הפעלת סביבת Windows זמנית והצגת שולחן העבודה בתוך האתר, דרך חיבור VNC מאובטח בסיסמה.</p></header>
     <main>
       <section class="grid">
-        <article class="card android"><div class="icon">🤖</div><h2>Android Emulator</h2><p>הפעלת אמולטור Android על שרת Ubuntu, עם ADB וכלי Android SDK. מתאים להרצת אפליקציות ובדיקות.</p><div class="meta"><span class="tag">Ubuntu Runner</span><span class="tag">Android SDK</span><span class="tag">ADB</span></div><a class="launch" href="https://github.com/forumlchaim-eng/emulator/actions/workflows/android-emulator.yml" target="_blank" rel="noreferrer">פתיחת סביבת Android ב-GitHub ↗</a></article>
-        <article class="card windows"><div class="icon">🪟</div><h2>Windows Runner</h2><p>הפעלת מכונת Windows זמנית להרצת פקודות ותהליכים, עם PowerShell וסביבת Windows.</p><div class="meta"><span class="tag">Windows Runner</span><span class="tag">PowerShell</span><span class="tag">זמני</span></div><a class="launch" href="https://github.com/forumlchaim-eng/emulator/actions/workflows/windows-runner.yml" target="_blank" rel="noreferrer">פתיחת סביבת Windows ב-GitHub ↗</a></article>
+        <article class="card windows"><div class="icon">🪟</div><h2>Windows Desktop</h2><p>הפעלת Runner של Windows והצגת המסך הגרפי בדפדפן. ניתן לשלוט בעכבר ובמקלדת.</p><div class="meta"><span class="tag">Windows Runner</span><span class="tag">noVNC</span><span class="tag">15 / 30 / 60 דקות</span></div><a class="launch" href="https://github.com/forumlchaim-eng/emulator/actions/workflows/windows-runner.yml" target="_blank" rel="noreferrer">1. הפעלת Windows ב-GitHub ↗</a></article>
+        <article class="card"><div class="icon">🤖</div><h2>Android Emulator</h2><p>סביבת Android הקיימת נשארת זמינה להרצות ולבדיקות. שידור מסך Android יתווסף בשלב הבא.</p><div class="meta"><span class="tag">Ubuntu Runner</span><span class="tag">Android SDK</span><span class="tag">ADB</span></div><a class="launch" href="https://github.com/forumlchaim-eng/emulator/actions/workflows/android-emulator.yml" target="_blank" rel="noreferrer">פתיחת סביבת Android ↗</a></article>
       </section>
-      <aside class="notice"><strong>חשוב לדעת:</strong> הלחצנים פותחים את מסך GitHub Actions. יש לבחור Run workflow ולהפעיל את התהליך. אלה שרתים זמניים של CI, לא שולחן עבודה מרוחק או שידור מסך אינטראקטיבי. משך ההרצה כפוף למכסת החשבון ולמגבלות GitHub.</aside>
-      <section class="steps"><h2>איך מתחילים?</h2><div class="stepgrid"><div class="step"><div class="num">01 / בחירה</div>בחרו Android או Windows.</div><div class="step"><div class="num">02 / הפעלה</div>ב-GitHub לחצו על Run workflow ובחרו משך הרצה.</div><div class="step"><div class="num">03 / מעקב</div>עקבו אחר הלוגים והורידו תוצרים מתוך סיום ההרצה.</div></div></section>
+      <section class="panel">
+        <h2>2. התחברות למסך Windows</h2>
+        <p style="color:var(--muted);line-height:1.7">אחרי שהפעלת את Windows workflow, העתק את כתובת ה־Quick Tunnel שמופיעה ב־Run summary. הדבק כאן את כתובת trycloudflare.com והזן את סיסמת VNC שהוגדרה ב־Repository Secrets.</p>
+        <div class="fields">
+          <label>כתובת מנהרה זמנית<input id="tunnel" placeholder="https://xxxx.trycloudflare.com" autocomplete="url"></label>
+          <label>סיסמת VNC<input id="password" type="password" placeholder="סיסמה בת 8 תווים" autocomplete="off"></label>
+        </div>
+        <div class="actions"><button id="connect">התחברות למסך</button><button id="disconnect" style="background:#39465e">ניתוק</button><span id="status" class="status" role="status">לא מחובר</span></div>
+        <div id="screen" class="screen"><div id="desktop"></div></div>
+      </section>
+      <aside class="notice"><strong>אבטחה:</strong> המאגר ציבורי, לכן אין להכניס סיסמה לקוד האתר או ללוגים. הגדירו ב־Settings → Secrets and variables → Actions סוד בשם <b>VNC_PASSWORD</b> (בדיוק 8 תווים באנגלית/ספרות). כתובת המנהרה זמנית; כל הפעלה נסגרת אוטומטית בתום הזמן שנבחר. אל תשתמשו בסיסמה קבועה או רגישה.</aside>
+      <section class="steps"><h2>איך מתחילים?</h2><div class="stepgrid"><div class="step"><div class="num">01 / סוד</div>הגדירו את VNC_PASSWORD ב־Repository Secrets.</div><div class="step"><div class="num">02 / הפעלה</div>פתחו את Windows workflow, לחצו Run workflow ובחרו 15, 30 או 60 דקות.</div><div class="step"><div class="num">03 / חיבור</div>העתיקו את כתובת המנהרה מסיכום ההרצה, הזינו אותה ואת הסיסמה כאן.</div></div></section>
     </main>
-    <footer><span>Emulator Cloud · מופעל באמצעות GitHub Actions</span><span>אין להזין סודות או פרטי גישה בקוד האתר.</span></footer>
+    <footer><span>Emulator Cloud · GitHub Actions + noVNC</span><span>המכונה זמנית ונמחקת בסיום ההרצה.</span></footer>
   </div>
-</body></html>
+  <script type="module">
+    import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/+esm';
+    let rfb = null;
+    const status = document.getElementById('status');
+    const screen = document.getElementById('screen');
+    document.getElementById('connect').addEventListener('click', () => {
+      try {
+        if (rfb) { rfb.disconnect(); rfb = null; }
+        const raw = document.getElementById('tunnel').value.trim();
+        const password = document.getElementById('password').value;
+        const host = new URL(raw);
+        if (host.hostname.endsWith('.trycloudflare.com') === false || !password) throw new Error('יש להזין כתובת trycloudflare וסיסמה.');
+        screen.classList.add('active');
+        status.textContent = 'מתחבר…';
+        rfb = new RFB(document.getElementById('desktop'), 'wss://' + host.host, { credentials: { password } });
+        rfb.scaleViewport = true;
+        rfb.resizeSession = true;
+        rfb.addEventListener('connect', () => status.textContent = 'מחובר — אפשר לשלוט במסך');
+        rfb.addEventListener('disconnect', e => status.textContent = e.detail.clean ? 'נותק' : 'החיבור נכשל או הסתיים');
+        rfb.addEventListener('credentialsrequired', () => status.textContent = 'נדרשת סיסמת VNC');
+        rfb.addEventListener('securityfailure', () => status.textContent = 'ההתחברות נדחתה — בדקו את הסיסמה');
+      } catch (e) { status.textContent = e.message || 'לא ניתן להתחבר'; }
+    });
+    document.getElementById('disconnect').addEventListener('click', () => {
+      if (rfb) { rfb.disconnect(); rfb = null; }
+      screen.classList.remove('active');
+      document.getElementById('desktop').replaceChildren();
+      status.textContent = 'נותק';
+    });
+  </script>
+</body>
+</html>
