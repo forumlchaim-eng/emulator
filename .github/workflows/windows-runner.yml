@@ -73,6 +73,7 @@ jobs:
           "## Windows desktop is ready" | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "" | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "Tunnel URL: **$url**" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           "" | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "Open the Emulator Cloud website, paste this URL, and enter the repository VNC_PASSWORD secret." | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "The VNC password is not printed in logs or summaries." | Out-File $env:GITHUB_STEP_SUMMARY -Append
