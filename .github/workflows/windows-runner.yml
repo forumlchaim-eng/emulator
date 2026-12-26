@@ -24,8 +24,73 @@ jobs:
         env:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:VNC_PASSWORD) -or $env:VNC_PASSWORD.Length -ne 8 -or $env:VNC_PASSWORD -notmatch '^[A-Za-z0-9]{8}$') {
-            throw "Create an Actions secret named VNC_PASSWORD containing exactly 8 letters or digits."
+          $password = $env:VNC_PASSWORD
+          $present = -not [string]::IsNullOrEmpty($password)
+          $length = if ($null -eq $password) { 0 } else { $password.Length }
+          $validFormat = $present -and $length -eq 8 -and $password -cmatch '^[A-Za-z0-9]{8}
+
+      - name: Install VNC server, WebSocket bridge and tunnel
+        shell: pwsh
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+        run: |
+          choco install tightvnc -y --no-progress --install-arguments="'/quiet /norestart SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=1 VALUE_OF_PASSWORD=$env:VNC_PASSWORD'"
+          choco install cloudflared -y --no-progress
+          python -m pip install --disable-pip-version-check websockify
+          $vnc = Get-Service -Name tvnserver -ErrorAction SilentlyContinue
+          if (-not $vnc) { throw "TightVNC service was not installed." }
+          Start-Service -Name tvnserver
+          Start-Sleep -Seconds 5
+          $bridge = Start-Process -FilePath "websockify" -ArgumentList "6080 localhost:5900" -PassThru -WindowStyle Hidden
+          "WEBSOCKIFY_PID=$($bridge.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Start-Sleep -Seconds 3
+          if ($bridge.HasExited) { throw "WebSocket bridge failed to start." }
+
+      - name: Start temporary HTTPS tunnel
+        shell: pwsh
+        run: |
+          $cloudflared = (Get-Command cloudflared).Source
+          $out = Join-Path $env:RUNNER_TEMP "cloudflared-out.txt"
+          $err = Join-Path $env:RUNNER_TEMP "cloudflared-err.txt"
+          $tunnel = Start-Process -FilePath $cloudflared -ArgumentList "tunnel --url http://localhost:6080 --no-autoupdate" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
+          $url = $null
+          for ($i = 0; $i -lt 60 -and -not $url; $i++) {
+            Start-Sleep -Seconds 2
+            $logs = ""
+            if (Test-Path $out) { $logs += Get-Content $out -Raw }
+            if (Test-Path $err) { $logs += Get-Content $err -Raw }
+            if ($logs -match 'https://[a-z0-9-]+\.trycloudflare\.com') { $url = $Matches[0] }
+            if ($tunnel.HasExited) { throw "cloudflared exited before creating a tunnel." }
+          }
+          if (-not $url) { throw "Timed out waiting for a Cloudflare Quick Tunnel URL." }
+          "## Windows desktop is ready" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "Tunnel URL: **$url**" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "Open the Emulator Cloud website, paste this URL, and enter the repository VNC_PASSWORD secret." | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "The VNC password is not printed in logs or summaries." | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "CLOUDFLARED_PID=$($tunnel.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Keep desktop alive for selected duration
+        shell: pwsh
+        run: |
+          $minutes = [int]"${{ inputs.duration }}"
+          Write-Host "Desktop session active for $minutes minutes."
+          Start-Sleep -Seconds ($minutes * 60)
+
+      - name: Stop remote desktop services
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:CLOUDFLARED_PID) { Stop-Process -Id ([int]$env:CLOUDFLARED_PID) -Force -ErrorAction SilentlyContinue }
+          if ($env:WEBSOCKIFY_PID) { Stop-Process -Id ([int]$env:WEBSOCKIFY_PID) -Force -ErrorAction SilentlyContinue }
+          Stop-Service -Name tvnserver -Force -ErrorAction SilentlyContinue
+
+          Write-Host "VNC_PASSWORD present: $present"
+          Write-Host "VNC_PASSWORD length: $length"
+          Write-Host "VNC_PASSWORD matches 8 ASCII letters/digits: $validFormat"
+          if (-not $validFormat) {
+            throw "VNC_PASSWORD must contain exactly 8 English letters or digits, with no spaces or symbols. Diagnostic values above do not reveal the password."
           }
 
       - name: Install VNC server, WebSocket bridge and tunnel
