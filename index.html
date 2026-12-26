@@ -39,7 +39,8 @@
     <footer><span>Emulator Cloud · GitHub Actions + noVNC</span><span>המכונה זמנית ונמחקת בסיום ההרצה.</span></footer>
   </div>
   <script type="module">
-    import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js';
+    import RFBModule from 'https://esm.sh/@novnc/novnc@1.5.0?bundle';
+    const RFB = RFBModule.default?.default || RFBModule.default || RFBModule;
     let rfb = null;
     const status = document.getElementById('status');
     const screen = document.getElementById('screen');
