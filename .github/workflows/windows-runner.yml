@@ -73,8 +73,9 @@ jobs:
 
           $bridgeOut = Join-Path $env:RUNNER_TEMP "websockify-out.txt"
           $bridgeErr = Join-Path $env:RUNNER_TEMP "websockify-err.txt"
-          $bridgeExe = (Get-Command websockify).Source
-          $bridge = Start-Process -FilePath $bridgeExe -ArgumentList "--verbose 6080 localhost:5900" -PassThru -WindowStyle Hidden -RedirectStandardOutput $bridgeOut -RedirectStandardError $bridgeErr
+          $python = (Get-Command python).Source
+          # Run the Python module directly and bind explicitly to IPv4 loopback.
+          $bridge = Start-Process -FilePath $python -ArgumentList "-m websockify --verbose --listen-host 127.0.0.1 6080 127.0.0.1:5900" -PassThru -WindowStyle Hidden -RedirectStandardOutput $bridgeOut -RedirectStandardError $bridgeErr
           "WEBSOCKIFY_PID=$($bridge.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Start-Sleep -Seconds 3
           if ($bridge.HasExited) {
@@ -135,6 +136,13 @@ jobs:
             }
           }
           while ((Get-Date) -lt $endTime) {
+            $bridgeProcess = Get-Process -Id ([int]$env:WEBSOCKIFY_PID) -ErrorAction SilentlyContinue
+            $listener = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 6080 -State Listen -ErrorAction SilentlyContinue
+            if (-not $bridgeProcess -or -not $listener) {
+              Write-Host "WARNING: Websockify process/listener is missing. PID alive: $([bool]$bridgeProcess); IPv4 listener present: $([bool]$listener)"
+              if (Test-Path $bridgeOut) { Get-Content $bridgeOut -Tail 30 }
+              if (Test-Path $bridgeErr) { Get-Content $bridgeErr -Tail 30 }
+            }
             Write-NewLogLines -LogPath $bridgeOut -LineCount ([ref]$bridgeOutCount) -Label "Websockify stdout"
             Write-NewLogLines -LogPath $bridgeErr -LineCount ([ref]$bridgeErrCount) -Label "Websockify stderr"
             Write-NewLogLines -LogPath $out -LineCount ([ref]$cloudOutCount) -Label "Cloudflared stdout"
