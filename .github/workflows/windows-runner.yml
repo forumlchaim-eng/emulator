@@ -85,6 +85,8 @@ jobs:
             throw "WebSocket bridge process is running but TCP port 6080 is not listening."
           }
           Write-Host "VNC and WebSocket bridge passed local TCP checks."
+          # Native diagnostic commands can leave a non-zero LASTEXITCODE even when all checks pass.
+          $global:LASTEXITCODE = 0
 
       - name: Start temporary HTTPS tunnel
         shell: pwsh
