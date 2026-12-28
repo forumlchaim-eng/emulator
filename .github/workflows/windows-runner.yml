@@ -41,7 +41,7 @@ jobs:
         env:
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
-          choco install tightvnc -y --no-progress --install-arguments="'/quiet /norestart SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=1 VALUE_OF_PASSWORD=$env:VNC_PASSWORD'"
+          choco install tightvnc -y --no-progress --install-arguments="'/quiet /norestart SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=$env:VNC_PASSWORD'"
           choco install cloudflared -y --no-progress
           python -m pip install --disable-pip-version-check websockify
           $vnc = Get-Service -Name tvnserver -ErrorAction SilentlyContinue
@@ -85,7 +85,6 @@ jobs:
             throw "WebSocket bridge process is running but TCP port 6080 is not listening."
           }
           Write-Host "VNC and WebSocket bridge passed local TCP checks."
-          # Native diagnostic commands can leave a non-zero LASTEXITCODE even when all checks pass.
           $global:LASTEXITCODE = 0
 
       - name: Start temporary HTTPS tunnel
@@ -94,7 +93,8 @@ jobs:
           $cloudflared = (Get-Command cloudflared).Source
           $out = Join-Path $env:RUNNER_TEMP "cloudflared-out.txt"
           $err = Join-Path $env:RUNNER_TEMP "cloudflared-err.txt"
-          $tunnel = Start-Process -FilePath $cloudflared -ArgumentList "tunnel --url http://localhost:6080 --no-autoupdate" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
+          # Use IPv4 explicitly: localhost may resolve to ::1, while websockify listens on IPv4.
+          $tunnel = Start-Process -FilePath $cloudflared -ArgumentList "tunnel --url http://127.0.0.1:6080 --no-autoupdate" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
           $url = $null
           for ($i = 0; $i -lt 60 -and -not $url; $i++) {
             Start-Sleep -Seconds 2
@@ -116,8 +116,6 @@ jobs:
           $minutes = [int]"${{ inputs.duration }}"
           Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
-          # Each GitHub Actions step runs in a separate PowerShell process,
-          # so define the websockify log paths again in this step.
           $bridgeOut = Join-Path $env:RUNNER_TEMP "websockify-out.txt"
           $bridgeErr = Join-Path $env:RUNNER_TEMP "websockify-err.txt"
           $endTime = (Get-Date).AddMinutes($minutes)
