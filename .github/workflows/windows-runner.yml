@@ -115,14 +115,16 @@ jobs:
           Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
           Start-Sleep -Seconds ($minutes * 60)
-          Write-Host "=== WebSocket bridge log ==="
-          if (Test-Path (Join-Path $env:RUNNER_TEMP "websockify-out.txt")) { Get-Content (Join-Path $env:RUNNER_TEMP "websockify-out.txt") -Tail 100 }
-          if (Test-Path (Join-Path $env:RUNNER_TEMP "websockify-err.txt")) { Get-Content (Join-Path $env:RUNNER_TEMP "websockify-err.txt") -Tail 100 }
 
       - name: Stop remote desktop services
         if: always()
         shell: pwsh
         run: |
+          Write-Host "=== WebSocket bridge diagnostics ==="
+          $bridgeOut = Join-Path $env:RUNNER_TEMP "websockify-out.txt"
+          $bridgeErr = Join-Path $env:RUNNER_TEMP "websockify-err.txt"
+          if (Test-Path $bridgeOut) { Get-Content $bridgeOut -Tail 100 }
+          if (Test-Path $bridgeErr) { Get-Content $bridgeErr -Tail 100 }
           if ($env:CLOUDFLARED_PID) { Stop-Process -Id ([int]$env:CLOUDFLARED_PID) -Force -ErrorAction SilentlyContinue }
           if ($env:WEBSOCKIFY_PID) { Stop-Process -Id ([int]$env:WEBSOCKIFY_PID) -Force -ErrorAction SilentlyContinue }
           Stop-Service -Name tvnserver -Force -ErrorAction SilentlyContinue
