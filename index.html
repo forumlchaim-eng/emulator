@@ -57,7 +57,7 @@
         }
 
         status.textContent = 'טוען את רכיב noVNC…';
-        const module = await import('https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js');
+        const module = await import('https://cdn.jsdelivr.net/npm/@novnc/novnc@1.7.0/+esm');
         const RFB = module.default;
         if (typeof RFB !== 'function') throw new Error('רכיב noVNC נטען, אך לא נמצא בו רכיב RFB תקין.');
 
