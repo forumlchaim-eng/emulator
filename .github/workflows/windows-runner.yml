@@ -8,7 +8,7 @@ on:
         required: true
         type: choice
         options: ["15", "30", "60"]
-        default: "15"
+        default: "30"
 
 permissions:
   contents: read
@@ -48,10 +48,43 @@ jobs:
           if (-not $vnc) { throw "TightVNC service was not installed." }
           Start-Service -Name tvnserver
           Start-Sleep -Seconds 5
-          $bridge = Start-Process -FilePath "websockify" -ArgumentList "6080 localhost:5900" -PassThru -WindowStyle Hidden
+
+          Write-Host "=== Windows desktop diagnostics ==="
+          Write-Host "--- Interactive sessions ---"
+          query session
+          Write-Host "--- Display adapters ---"
+          Get-CimInstance Win32_VideoController | Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution | Format-Table -AutoSize
+          Write-Host "--- Explorer processes ---"
+          Get-Process explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId,ProcessName | Format-Table -AutoSize
+
+          $vncListener = Get-NetTCPConnection -LocalPort 5900 -State Listen -ErrorAction SilentlyContinue
+          if (-not $vncListener) { throw "TightVNC is not listening on TCP port 5900." }
+          $client = [System.Net.Sockets.TcpClient]::new()
+          try {
+            $client.ReceiveTimeout = 4000
+            $client.Connect("127.0.0.1",5900)
+            $stream = $client.GetStream()
+            $buffer = New-Object byte[] 12
+            $read = $stream.Read($buffer,0,12)
+            $banner = [System.Text.Encoding]::ASCII.GetString($buffer,0,$read)
+            Write-Host "VNC protocol banner: $banner"
+            if ($read -ne 12 -or -not $banner.StartsWith("RFB ")) { throw "TightVNC answered on port 5900 but did not return a valid RFB banner." }
+          } finally { $client.Dispose() }
+
+          $bridgeOut = Join-Path $env:RUNNER_TEMP "websockify-out.txt"
+          $bridgeErr = Join-Path $env:RUNNER_TEMP "websockify-err.txt"
+          $bridgeExe = (Get-Command websockify).Source
+          $bridge = Start-Process -FilePath $bridgeExe -ArgumentList "--verbose 6080 localhost:5900" -PassThru -WindowStyle Hidden -RedirectStandardOutput $bridgeOut -RedirectStandardError $bridgeErr
           "WEBSOCKIFY_PID=$($bridge.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Start-Sleep -Seconds 3
-          if ($bridge.HasExited) { throw "WebSocket bridge failed to start." }
+          if ($bridge.HasExited) {
+            if (Test-Path $bridgeErr) { Get-Content $bridgeErr }
+            throw "WebSocket bridge failed to start."
+          }
+          if (-not (Get-NetTCPConnection -LocalPort 6080 -State Listen -ErrorAction SilentlyContinue)) {
+            throw "WebSocket bridge process is running but TCP port 6080 is not listening."
+          }
+          Write-Host "VNC and WebSocket bridge passed local TCP checks."
 
       - name: Start temporary HTTPS tunnel
         shell: pwsh
@@ -82,6 +115,9 @@ jobs:
           Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
           Start-Sleep -Seconds ($minutes * 60)
+          Write-Host "=== WebSocket bridge log ==="
+          if (Test-Path (Join-Path $env:RUNNER_TEMP "websockify-out.txt")) { Get-Content (Join-Path $env:RUNNER_TEMP "websockify-out.txt") -Tail 100 }
+          if (Test-Path (Join-Path $env:RUNNER_TEMP "websockify-err.txt")) { Get-Content (Join-Path $env:RUNNER_TEMP "websockify-err.txt") -Tail 100 }
 
       - name: Stop remote desktop services
         if: always()
