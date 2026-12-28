@@ -116,7 +116,29 @@ jobs:
           $minutes = [int]"${{ inputs.duration }}"
           Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
-          Start-Sleep -Seconds ($minutes * 60)
+          $endTime = (Get-Date).AddMinutes($minutes)
+          $bridgeOutCount = 0
+          $bridgeErrCount = 0
+          $cloudOutCount = 0
+          $cloudErrCount = 0
+          while ((Get-Date) -lt $endTime) {
+            foreach ($item in @(
+              @{ Label = "Websockify stdout"; Path = $bridgeOut; Count = [ref]$bridgeOutCount },
+              @{ Label = "Websockify stderr"; Path = $bridgeErr; Count = [ref]$bridgeErrCount },
+              @{ Label = "Cloudflared stdout"; Path = $out; Count = [ref]$cloudOutCount },
+              @{ Label = "Cloudflared stderr"; Path = $err; Count = [ref]$cloudErrCount }
+            )) {
+              if (Test-Path $item.Path) {
+                $lines = @(Get-Content -Path $item.Path)
+                if ($lines.Count -gt $item.Count.Value) {
+                  Write-Host "=== $($item.Label): new output ==="
+                  $lines[$item.Count.Value..($lines.Count - 1)] | ForEach-Object { Write-Host $_ }
+                  $item.Count.Value = $lines.Count
+                }
+              }
+            }
+            Start-Sleep -Seconds 10
+          }
 
       - name: Stop remote desktop services
         if: always()
