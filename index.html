@@ -38,29 +38,57 @@
     </main>
     <footer><span>Emulator Cloud · GitHub Actions + noVNC</span><span>המכונה זמנית ונמחקת בסיום ההרצה.</span></footer>
   </div>
-  <script type="module">
-    import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js';
+  <script>
     let rfb = null;
     const status = document.getElementById('status');
     const screen = document.getElementById('screen');
-    document.getElementById('connect').addEventListener('click', () => {
+    const connectButton = document.getElementById('connect');
+
+    connectButton.addEventListener('click', async () => {
+      connectButton.disabled = true;
+      status.textContent = 'בודק את החיבור וטוען את רכיב המסך…';
       try {
         if (rfb) { rfb.disconnect(); rfb = null; }
         const raw = document.getElementById('tunnel').value.trim();
         const password = document.getElementById('password').value;
         const host = new URL(raw);
-        if (host.hostname.endsWith('.trycloudflare.com') === false || !password) throw new Error('יש להזין כתובת trycloudflare וסיסמה.');
+        if (host.protocol !== 'https:' || !host.hostname.endsWith('.trycloudflare.com') || !password) {
+          throw new Error('יש להזין כתובת https://trycloudflare.com וסיסמת VNC.');
+        }
+
+        status.textContent = 'טוען את רכיב noVNC…';
+        const module = await import('https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/core/rfb.js');
+        const RFB = module.default;
+        if (typeof RFB !== 'function') throw new Error('רכיב noVNC נטען, אך לא נמצא בו רכיב RFB תקין.');
+
         screen.classList.add('active');
-        status.textContent = 'מתחבר…';
+        status.textContent = 'מתחבר ל־Windows…';
         rfb = new RFB(document.getElementById('desktop'), 'wss://' + host.host + '/websockify', { credentials: { password } });
         rfb.scaleViewport = true;
         rfb.resizeSession = true;
         rfb.addEventListener('connect', () => status.textContent = 'מחובר — אפשר לשלוט במסך');
-        rfb.addEventListener('disconnect', e => { const d = e.detail || {}; status.textContent = d.clean ? 'נותק בצורה תקינה' : 'החיבור נותק: ' + JSON.stringify(d); console.error('noVNC disconnect', d); });
-        rfb.addEventListener('credentialsrequired', e => { status.textContent = 'נדרשת סיסמת VNC'; console.error('noVNC credentialsrequired', e.detail); });
-        rfb.addEventListener('securityfailure', e => { status.textContent = 'כשל אבטחה ב־VNC: ' + JSON.stringify(e.detail || {}); console.error('noVNC securityfailure', e.detail); });
-      } catch (e) { status.textContent = e.message || 'לא ניתן להתחבר'; }
+        rfb.addEventListener('disconnect', e => {
+          const d = e.detail || {};
+          status.textContent = d.clean ? 'נותק בצורה תקינה' : 'החיבור נותק: ' + JSON.stringify(d);
+          console.error('noVNC disconnect', d);
+        });
+        rfb.addEventListener('credentialsrequired', e => {
+          status.textContent = 'נדרשת סיסמת VNC';
+          console.error('noVNC credentialsrequired', e.detail);
+        });
+        rfb.addEventListener('securityfailure', e => {
+          status.textContent = 'כשל אבטחה ב־VNC: ' + JSON.stringify(e.detail || {});
+          console.error('noVNC securityfailure', e.detail);
+        });
+      } catch (e) {
+        console.error('Desktop connection error:', e);
+        status.textContent = 'שגיאה: ' + (e.message || String(e));
+        screen.classList.remove('active');
+      } finally {
+        connectButton.disabled = false;
+      }
     });
+
     document.getElementById('disconnect').addEventListener('click', () => {
       if (rfb) { rfb.disconnect(); rfb = null; }
       screen.classList.remove('active');
