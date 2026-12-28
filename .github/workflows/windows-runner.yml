@@ -116,27 +116,31 @@ jobs:
           $minutes = [int]"${{ inputs.duration }}"
           Write-Host "WINDOWS_DESKTOP_TUNNEL_URL=$url"
           Write-Host "Desktop session active for $minutes minutes."
+          # Each GitHub Actions step runs in a separate PowerShell process,
+          # so define the websockify log paths again in this step.
+          $bridgeOut = Join-Path $env:RUNNER_TEMP "websockify-out.txt"
+          $bridgeErr = Join-Path $env:RUNNER_TEMP "websockify-err.txt"
           $endTime = (Get-Date).AddMinutes($minutes)
           $bridgeOutCount = 0
           $bridgeErrCount = 0
           $cloudOutCount = 0
           $cloudErrCount = 0
-          while ((Get-Date) -lt $endTime) {
-            foreach ($item in @(
-              @{ Label = "Websockify stdout"; Path = $bridgeOut; Count = [ref]$bridgeOutCount },
-              @{ Label = "Websockify stderr"; Path = $bridgeErr; Count = [ref]$bridgeErrCount },
-              @{ Label = "Cloudflared stdout"; Path = $out; Count = [ref]$cloudOutCount },
-              @{ Label = "Cloudflared stderr"; Path = $err; Count = [ref]$cloudErrCount }
-            )) {
-              if (Test-Path $item.Path) {
-                $lines = @(Get-Content -Path $item.Path)
-                if ($lines.Count -gt $item.Count.Value) {
-                  Write-Host "=== $($item.Label): new output ==="
-                  $lines[$item.Count.Value..($lines.Count - 1)] | ForEach-Object { Write-Host $_ }
-                  $item.Count.Value = $lines.Count
-                }
+          function Write-NewLogLines([string]$LogPath, [ref]$LineCount, [string]$Label) {
+            if ([string]::IsNullOrWhiteSpace($LogPath)) { return }
+            if (Test-Path -LiteralPath $LogPath) {
+              $lines = @(Get-Content -LiteralPath $LogPath)
+              if ($lines.Count -gt $LineCount.Value) {
+                Write-Host "=== $Label : new output ==="
+                $lines | Select-Object -Skip $LineCount.Value | ForEach-Object { Write-Host $_ }
+                $LineCount.Value = $lines.Count
               }
             }
+          }
+          while ((Get-Date) -lt $endTime) {
+            Write-NewLogLines -LogPath $bridgeOut -LineCount ([ref]$bridgeOutCount) -Label "Websockify stdout"
+            Write-NewLogLines -LogPath $bridgeErr -LineCount ([ref]$bridgeErrCount) -Label "Websockify stderr"
+            Write-NewLogLines -LogPath $out -LineCount ([ref]$cloudOutCount) -Label "Cloudflared stdout"
+            Write-NewLogLines -LogPath $err -LineCount ([ref]$cloudErrCount) -Label "Cloudflared stderr"
             Start-Sleep -Seconds 10
           }
 
